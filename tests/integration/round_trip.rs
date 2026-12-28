@@ -99,6 +99,18 @@ fn test_round_trip_multiple_layouts<A, D, F>(
 }
 
 #[test]
+fn round_trip_broadcast_rows() {
+    let row = array![3i32, 7];
+    let broadcast = row.broadcast((3, 2)).unwrap();
+    // The input rows share storage. The written rows must be independently mutable.
+    test_round_trip_single_layout(
+        broadcast,
+        array![[3, 7], [3, 42], [3, 7]].view(),
+        |mut view| view[[1, 1]] = 42,
+    );
+}
+
+#[test]
 fn round_trip_i32() {
     test_round_trip_multiple_layouts(
         array![[[1i32, 8], [-3, 4], [2, 9]], [[-5, 0], [7, 38], [-4, 1]]].view(),
